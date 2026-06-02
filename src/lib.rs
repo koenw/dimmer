@@ -6,6 +6,10 @@ mod change;
 pub mod dimmer;
 pub use dimmer::Dimmer;
 
+// The cli module is actually not used in this crate, only in build.rs and the dimmer executable,
+// where it is included using `include!`. It is mostly included here for code-checking purposes.
+pub(crate) mod cli;
+
 #[derive(Error, Debug)]
 pub enum DimError {
     #[error("Invalid percentage given by user")]

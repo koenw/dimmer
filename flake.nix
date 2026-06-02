@@ -26,6 +26,13 @@
           cargoLock.lockFile = ./Cargo.lock;
           nativeBuildInputs = with pkgs; [ pkg-config dbus.dev ];
           buildInputs = with pkgs; [ pkg-config dbus.dev ];
+          fixupPhase = ''
+            mkdir -p $out/usr/share/man
+            # Install man pages
+            while read line; do
+              cp $line $out/usr/share/man/
+            done <<< $(find target -type f -name '*.1')
+          '';
         };
       in
       with pkgs;
