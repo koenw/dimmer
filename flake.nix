@@ -34,6 +34,21 @@
             done <<< $(find target -type f -name '*.1')
           '';
         };
+
+        check-all = rustPlatform.buildRustPackage {
+          name = "check-all";
+          src = ./.;
+          nativeBuildInputs = with pkgs; [ pkg-config dbus.dev ];
+          buildInputs = with pkgs; [ pkg-config dbus.dev ];
+          cargoLock.lockFile = ./Cargo.lock;
+          fixupPhase = ''
+            # Make sure we fail on all warnings, including Clippy lints
+            export RUSTFLAGS="-Dwarnings"
+            cargo fmt --check
+            cargo clippy --no-deps
+            cargo test
+          '';
+        };
       in
       with pkgs;
       {
@@ -50,6 +65,10 @@
 
         packages = {
           default = dimmer;
+        };
+
+        checks = {
+          default = check-all;
         };
       }
     );
