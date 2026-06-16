@@ -1,5 +1,5 @@
 ---
-name: "Build & Publish binaries"
+name: "Build & Publish static binaries"
 
 on:
   push:
@@ -25,14 +25,21 @@ jobs:
       - name: Create the output directory
         run: mkdir output
 
-      - name: Build release binaries
-        run: nix --extra-experimental-features nix-command --extra-experimental-features flakes build
+      - name: Build x86_64 release binaries
+        run: nix --extra-experimental-features nix-command --extra-experimental-features flakes build '.#packages.x86_64-linux.static'
 
-      - name: Copy release binaries to output directory
-        run: cp result/bin/* output
+      - name: Copy x86_64 binaries to output directory
+        run: cp result/bin/dimmer output/dimmer-static-x86_64
+
+      - name: Build aarch64 release binaries
+        run: nix --extra-experimental-features nix-command --extra-experimental-features flakes build '.#packages.aarch64-linux.static'
+
+      - name: Copy aarch64 binaries to output directory
+        run: cp result/bin/dimmer output/dimmer-static-aarch64
 
       - name: Create the release
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            output/dimmer
+            output/dimmer-static-x86_64
+            output/dimmer-static-aarch64
