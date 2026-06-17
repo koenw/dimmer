@@ -10,6 +10,7 @@ const DEFAULT_DIMMER: &str = "sysfs";
 #[derive(clap::ValueEnum, Clone, Debug)]
 pub(crate) enum Dimmer {
     Sysfs,
+    #[cfg(feature = "dbus")]
     Dbus,
 }
 

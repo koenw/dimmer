@@ -22,6 +22,7 @@ pub enum DimError {
     GlobError,
     #[error("Failed to find brightness file: {0}")]
     PatternError(#[from] glob::PatternError),
+    #[cfg(feature = "dbus")]
     #[error("Failed to send dbus message: {0}")]
     Dbus(#[from] dbus::Error),
     #[error("Failed to open file: {0}")]
