@@ -15,14 +15,8 @@ panic = "abort"
 opt-level = "z"
 codegen-units = 1
 
-# Make Nix' rustplatform.buildRustPackage respects the profile
-[profile.release.package.dimmer]
-inherits = "release"
-strip = true
-
 [dependencies]
 humantime = "^2.2"
-glob = "^0.3"
 xdg = "^3.0"
 anyhow = "^1.0"
 thiserror = "^2.0"
