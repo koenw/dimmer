@@ -10,7 +10,9 @@
   outputs = { self, nixpkgs, fenix, naersk, ... }:
     let
       supportedSystems = ["x86_64-linux" "aarch64-linux"];
+
       forAllSystems  = nixpkgs.lib.genAttrs supportedSystems;
+
       nixpkgsFor = forAllSystems (system: import nixpkgs { inherit system; });
 
       toolchainStaticFor.x86_64-linux = with nixpkgsFor.x86_64-linux; with fenix.packages.x86_64-linux; combine [
@@ -98,6 +100,7 @@
         fixupPhase = ''
           # Make sure we fail on all warnings, including Clippy lints
           export RUSTFLAGS="-Dwarnings"
+          cargo check --no-default-features
           cargo fmt --check
           cargo clippy --no-deps
           cargo test
