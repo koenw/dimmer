@@ -1,20 +1,22 @@
 # dimmer
 
-Dimmer smoothly changes the brightness of your screen.
+Change the brightness of your screen (on Linux).
 
 
 ## Features
 
-* Smooth, configurable transitions
-* No special permissions required (using the default [systemd-logind D-Bus backend](https://www.freedesktop.org/software/systemd/man/latest/org.freedesktop.login1.html))
-* Writing directly to sysfs is also supported (e.g. if you don't want the
-  systemd-logind dependency)
-* Brightness can be changed relative to the current brightness, making
-  multiple transitions in a row extra satisfying.
+* Supports Wayland, X and the console (without GUI)
+* Smooth transitions with configurable duration
+* No special permissions required by default (using [systemd-logind D-Bus](https://www.freedesktop.org/software/systemd/man/latest/org.freedesktop.login1.html))
+* Writing directly to Sysfs is supported as well. This works even without a
+  GUI, D-Bus or systemd but does require elevated permissions
+* Specify brightness as percentages or absolute values, both absolute or
+  relative to the current brightness
 * Save/Restore brightness from a file
+* Usable as a hotkey, from the command line, and from Rust
 
 
-## Usage
+## Examples
 
 ```sh
 # Show usage information
@@ -28,6 +30,9 @@ dimmer +10%
 
 # Decrease the brightness by 10%
 dimmer -10%
+
+# Decrease the brightness by 12.5%, taking 500ms
+dimmer --duration 500ms -12.5%
 
 # Set to maximum brightness
 dimmer 100%
@@ -43,36 +48,45 @@ dimmer --restore --duration 0.5s
 ```
 
 
-### Tips for binding to a hotkey
+### Binding to a hotkey
 
 The default value for the transition duration is tweaked for manual use from
 the command-line. When binding `dimmer` to a hotkey, I would suggest starting
 with a lower duration and a relatively small change, e.g.
 
 ```sh
-dimmer --duration 100ms +15% # Bound to XF86MonBrightnessUp
-dimmer --duration 100ms -15% # Bound to XF86MonBrightnessDown
+dimmer --duration 100ms +15% # Bind to XF86MonBrightnessUp
+dimmer --duration 100ms -15% # Bind to XF86MonBrightnessDown
 ```
 
 
 ## Installation
 
 <details>
-  <summary>`nix run github:koenw/dimmer`</summary>
-  Use as you would any nix flake, e.g. run directly with
+    <summary>Pre-build static binaries</summary>
 
-  ```sh
-  nix run github:koenw/dimmer
-  ```
+Pre-build static binaries for x86_64 and aarch64 are available on the
+[releases](https://github.com/koenw/dimmer/releases) page.
 </details>
 
 <details>
-  <summary>`cargo install dimmer`</summary>
-  Install to cargo's bin directory with
+  <summary>Nix Flakes</summary>
 
-  ```sh
-  cargo install dimmer
-  ```
+Use as you would any nix flake, e.g. run directly with
+
+```sh
+nix run github:koenw/dimmer
+```
+</details>
+
+<details>
+  <summary>Cargo</summary>
+
+Install using cargo:
+
+```sh
+cargo install dimmer
+```
 </details>
 
 
