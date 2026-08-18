@@ -72,10 +72,35 @@ Pre-build static binaries for x86_64 and aarch64 are available on the
 <details>
   <summary>Nix Flakes</summary>
 
-Use as you would any nix flake, e.g. run directly with
+Run directly with
 
 ```sh
 nix run github:koenw/dimmer
+```
+
+or use the overlay to install declaratively:
+
+```
+# your flake.nix
+
+inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    dimmer.url = "github:koenw/dimmer";
+};
+
+outputs = {self, nixpkgs, dimmer, ... }
+let
+    pkgs = import nixpkgs rec {
+      system = "x86_64-linux";
+      overlays = [ dimmer.overlays.${system}.default ];
+    };
+in {
+    nixosConfigurations."example" = nixpkgs.lib.nixosSystem {
+        environment.systemPackages = [
+            dimmer
+        ];
+    };
+};
 ```
 </details>
 
