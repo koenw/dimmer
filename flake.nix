@@ -63,9 +63,11 @@
       with nixpkgsFor.${system}; {
         default = mkShell {
           inputsFrom = [nixpkgsFor.${system}.${name}];
+          nativeBuildInputs = [pkg-config udev.dev];
           buildInputs = [
-            udev
             alejandra
+            pkg-config
+            dbus
           ];
           env = {
             "LD_LIBRARY_PATH" = "${lib.makeLibraryPath [dbus]}";
