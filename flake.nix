@@ -7,51 +7,65 @@
     naersk.url = "github:nix-community/naersk";
   };
 
-  outputs = { self, nixpkgs, fenix, naersk, ... }:
-    let
-      name = "dimmer";
-      supportedSystems = ["x86_64-linux" "aarch64-linux"];
-      forAllSystems  = nixpkgs.lib.genAttrs supportedSystems;
-      nixpkgsFor = forAllSystems (system: import nixpkgs { inherit system; overlays = [ self.overlays.${system}.default ];});
+  outputs = {
+    self,
+    nixpkgs,
+    fenix,
+    naersk,
+    ...
+  }: let
+    name = "dimmer";
+    supportedSystems = ["x86_64-linux" "aarch64-linux"];
+    forAllSystems = nixpkgs.lib.genAttrs supportedSystems;
+    nixpkgsFor = forAllSystems (system:
+      import nixpkgs {
+        inherit system;
+        overlays = [self.overlays.${system}];
+      });
 
-      check-all = forAllSystems (system: with nixpkgsFor.${system}; naerskDevFor.${system}.buildPackage {
-        name = "check-all";
+    checks = forAllSystems (system: nixpkgsFor.${system}.callPackage ./checks.nix {inherit naersk;});
+    dimmer = forAllSystems (system: nixpkgsFor.${system}.callPackage ./default.nix {inherit naersk;});
+    dimmer-static = forAllSystems (system: nixpkgsFor.${system}.callPackage ./static.nix {inherit fenix naersk;});
+  in {
+    overlays = forAllSystems (
+      system: final: prev: {
+        "${name}" = dimmer;
+        "${name}-static" = dimmer-static;
+      }
+    );
+
+    packages = forAllSystems (system: {
+      "${name}" = dimmer.${system};
+      default = dimmer.${system};
+      static = dimmer-static.${system};
+    });
+
+    checks = forAllSystems (system: {
+      default = checks.${system};
+      fmt = nixpkgsFor."${system}".stdenv.mkDerivation {
+        name = "${name}-fmt";
         src = ./.;
-        nativeBuildInputs = [ pkg-config ];
-        buildInputs = [ dbus.dev ];
-        fixupPhase = ''
-          # Make sure we fail on all warnings, including Clippy lints
-          export RUSTFLAGS="-Dwarnings"
-          cargo check --no-default-features
+        doCheck = true;
+        nativeBuildInputs = with nixpkgsFor."${system}"; [
+          alejandra
+          cargo
+          rustfmt
+        ];
+        checkPhase = ''
+          alejandra -c .
           cargo fmt --check
-          cargo clippy --no-deps
-          cargo test
         '';
-      });
-    in {
-      overlays = forAllSystems (system: {
-        default = final: prev: {
-          ${name} = nixpkgsFor.${system}.callPackage ./default.nix { inherit naersk; };
-          "${name}-static" = nixpkgsFor.${system}.callPackage ./static.nix { inherit naersk fenix; };
-        };
-      });
+        buildPhase = "touch $out";
+      };
+    });
 
-      packages = forAllSystems (system: {
-        "${name}" = nixpkgsFor.${system}.${name};
-        default = nixpkgsFor.${system}.${name};
-        static = nixpkgsFor.${system}."${name}-static";
-      });
-
-      checks = forAllSystems (system: {
-        default = check-all.${system};
-      });
-
-      devShells = forAllSystems (system: with nixpkgsFor.${system}; {
+    devShells = forAllSystems (system:
+      with nixpkgsFor.${system}; {
         default = mkShell {
-          inputsFrom = [ "${name}" ];
+          inputsFrom = [nixpkgsFor.${system}.${name}];
           buildInputs = [
-            toolchainDevFor.${system}
             udev
+            alejandra
           ];
           env = {
             "LD_LIBRARY_PATH" = "${lib.makeLibraryPath [dbus]}";
@@ -62,5 +76,5 @@
           '';
         };
       });
-    };
+  };
 }
