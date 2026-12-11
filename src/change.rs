@@ -1,19 +1,19 @@
 use crate::DimError;
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub(crate) enum ChangeDirection {
     Increase,
     Decrease,
     Absolute,
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub(crate) enum Magnitude {
     Percentage(f32),
     Absolute(u32),
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub(crate) struct Change {
     pub(crate) direction: ChangeDirection,
     pub(crate) magnitude: Magnitude,
@@ -47,5 +47,77 @@ impl std::str::FromStr for Change {
                 magnitude: Magnitude::Absolute(magnitude),
             })
         }
+    }
+}
+
+#[cfg(test)]
+mod test {
+    use super::*;
+    use std::str::FromStr;
+
+    #[test]
+    fn parse_change_inc_pct() {
+        assert_eq!(
+            Change {
+                direction: ChangeDirection::Increase,
+                magnitude: Magnitude::Percentage(10.0)
+            },
+            Change::from_str("+10%").unwrap()
+        );
+    }
+
+    #[test]
+    fn parse_change_dec_pct() {
+        assert_eq!(
+            Change {
+                direction: ChangeDirection::Decrease,
+                magnitude: Magnitude::Percentage(10.0)
+            },
+            Change::from_str("-10%").unwrap()
+        );
+    }
+
+    #[test]
+    fn parse_change_abs_pct() {
+        assert_eq!(
+            Change {
+                direction: ChangeDirection::Absolute,
+                magnitude: Magnitude::Percentage(10.0)
+            },
+            Change::from_str("10%").unwrap()
+        );
+    }
+
+    #[test]
+    fn parse_change_inc_abs() {
+        assert_eq!(
+            Change {
+                direction: ChangeDirection::Increase,
+                magnitude: Magnitude::Absolute(10)
+            },
+            Change::from_str("+10").unwrap()
+        );
+    }
+
+    #[test]
+    fn parse_change_dec_abs() {
+        assert_eq!(
+            Change {
+                direction: ChangeDirection::Decrease,
+                magnitude: Magnitude::Absolute(10)
+            },
+            Change::from_str("-10").unwrap()
+        );
+    }
+
+    #[test]
+    fn parse_change_abs_abs() {
+        assert_eq!(
+            Change {
+                direction: ChangeDirection::Absolute,
+                magnitude: Magnitude::Absolute(10)
+            },
+            Change::from_str("10").unwrap()
+        );
     }
 }

@@ -27,6 +27,8 @@ pub trait Dimmer {
             (_t, _o) => return Ok(()),
         };
 
+        let step_size = if step_size < 1 { 1 } else { step_size };
+
         let mut brightness = current;
         for _i in 0..total_frames {
             if dimming {
@@ -42,7 +44,7 @@ pub trait Dimmer {
             }
 
             self.set(brightness)?;
-            std::thread::sleep(std::time::Duration::from_millis(1000 / 60));
+            std::thread::sleep(std::time::Duration::from_millis(1000 / framerate as u64));
         }
         Ok(())
     }

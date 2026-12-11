@@ -41,7 +41,7 @@ impl Brightness {
                 direction: ChangeDirection::Increase,
                 magnitude: Magnitude::Percentage(percentage),
             } => {
-                let fraction = (current.0 as f32 / 100.0) * percentage;
+                let fraction = (max.0 as f32 / 100.0) * percentage;
                 Ok(Brightness(std::cmp::min(
                     (current.0 as f32 + fraction) as u32,
                     max.0,
@@ -51,7 +51,9 @@ impl Brightness {
                 direction: ChangeDirection::Decrease,
                 magnitude: Magnitude::Percentage(percentage),
             } => {
-                let fraction = (current.0 as f32 / 100.0) * percentage;
+                let fraction = (max.0 as f32 / 100.0) * percentage;
+                let new = (current.0 as f32 - fraction) as u32;
+                dbg!(current.0, max.0, percentage, fraction, new);
                 Ok(Brightness(std::cmp::max(
                     (current.0 as f32 - fraction) as u32,
                     1,
@@ -120,5 +122,64 @@ impl std::ops::Div for Brightness {
 
     fn div(self, other: Brightness) -> Self::Output {
         self.0 as f32 / other.0 as f32
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parse_brightness_1pct() {
+        assert_eq!(
+            Brightness::parse("1%", Brightness(100), Brightness(100)).unwrap(),
+            Brightness(1)
+        );
+
+        assert_eq!(
+            Brightness::parse("1%", Brightness(100), Brightness(496)).unwrap(),
+            Brightness(4)
+        );
+
+        assert_eq!(
+            Brightness::parse("1%", Brightness(100), Brightness(12345342)).unwrap(),
+            Brightness(123453)
+        );
+    }
+
+    #[test]
+    fn parse_brightness_minus_1pct() {
+        assert_eq!(
+            Brightness::parse("-1%", Brightness(100), Brightness(100)).unwrap(),
+            Brightness(99)
+        );
+
+        assert_eq!(
+            Brightness::parse("-1%", Brightness(200), Brightness(496)).unwrap(),
+            Brightness(195)
+        );
+
+        assert_eq!(
+            Brightness::parse("-1%", Brightness(100), Brightness(12345342)).unwrap(),
+            Brightness(12221979)
+        );
+    }
+
+    #[test]
+    fn parse_brightness_100pct() {
+        assert_eq!(
+            Brightness::parse("100%", Brightness(100), Brightness(100)).unwrap(),
+            Brightness(100)
+        );
+
+        assert_eq!(
+            Brightness::parse("100%", Brightness(100), Brightness(496)).unwrap(),
+            Brightness(496)
+        );
+
+        assert_eq!(
+            Brightness::parse("100%", Brightness(100), Brightness(12345342)).unwrap(),
+            Brightness(12345342)
+        );
     }
 }
