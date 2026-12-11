@@ -3,7 +3,7 @@ use crate::{Brightness, DimError};
 mod sysfs;
 pub use crate::dimmer::sysfs::Sysfs;
 
-const MIN_STEP_SIZE: u32 = 5;
+const MIN_STEP_SIZE: u32 = 1;
 
 mod dbus;
 #[cfg(feature = "dbus")]
