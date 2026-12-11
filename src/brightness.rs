@@ -72,7 +72,7 @@ impl Brightness {
             Change {
                 direction: ChangeDirection::Absolute,
                 magnitude: Magnitude::Absolute(value),
-            } => Ok(Brightness(std::cmp::max(value, max.0))),
+            } => Ok(Brightness(std::cmp::min(value, max.0))),
         }
     }
 }
@@ -178,6 +178,22 @@ mod tests {
         assert_eq!(
             Brightness::parse("100%", Brightness(100), Brightness(12345342)).unwrap(),
             Brightness(12345342)
+        );
+    }
+
+    #[test]
+    fn parse_brightness_abs() {
+        assert_eq!(
+            Brightness::parse("100", Brightness(100), Brightness(100)).unwrap(),
+            Brightness(100)
+        );
+        assert_eq!(
+            Brightness::parse("10", Brightness(100), Brightness(100)).unwrap(),
+            Brightness(10)
+        );
+        assert_eq!(
+            Brightness::parse("101", Brightness(100), Brightness(100)).unwrap(),
+            Brightness(100)
         );
     }
 }
