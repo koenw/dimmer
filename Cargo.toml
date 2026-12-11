@@ -29,6 +29,5 @@ dbus = ["dep:dbus"]
 
 [build-dependencies]
 humantime = "^2.2"
-anyhow = "^1.0"
 clap = { version = "4.6.1", features = ["env", "derive", "cargo"] }
 clap_mangen = "0.3.0"
