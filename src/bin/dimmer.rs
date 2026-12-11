@@ -1,5 +1,4 @@
 use ::dimmer::*;
-use anyhow::Result;
 use clap::Parser;
 use std::process::exit;
 
@@ -7,7 +6,7 @@ mod cli {
     include!("../cli.rs");
 }
 
-fn main() -> Result<()> {
+fn main() -> anyhow::Result<()> {
     let args = cli::Args::parse();
 
     let state_file = args.state_file.unwrap_or_else(|| {
