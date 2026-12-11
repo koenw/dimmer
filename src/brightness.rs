@@ -41,7 +41,7 @@ impl Brightness {
                 direction: ChangeDirection::Increase,
                 magnitude: Magnitude::Percentage(percentage),
             } => {
-                let fraction = (max.0 as f32 / 100.0) * percentage;
+                let fraction = (current.0 as f32 / 100.0) * percentage;
                 Ok(Brightness(std::cmp::min(
                     (current.0 as f32 + fraction) as u32,
                     max.0,
@@ -51,9 +51,8 @@ impl Brightness {
                 direction: ChangeDirection::Decrease,
                 magnitude: Magnitude::Percentage(percentage),
             } => {
-                let fraction = (max.0 as f32 / 100.0) * percentage;
+                let fraction = (current.0 as f32 / 100.0) * percentage;
                 let new = (current.0 as f32 - fraction) as u32;
-                dbg!(current.0, max.0, percentage, fraction, new);
                 Ok(Brightness(std::cmp::max(
                     (current.0 as f32 - fraction) as u32,
                     1,
