@@ -3,6 +3,8 @@ use crate::{Brightness, DimError};
 mod sysfs;
 pub use crate::dimmer::sysfs::Sysfs;
 
+const MIN_STEP_SIZE: u32 = 5;
+
 mod dbus;
 #[cfg(feature = "dbus")]
 pub use crate::dimmer::dbus::Dbus;
@@ -27,19 +29,27 @@ pub trait Dimmer {
             (_t, _o) => return Ok(()),
         };
 
-        let step_size = if step_size < 1 { 1 } else { step_size };
+        let step_size = if step_size < MIN_STEP_SIZE {
+            MIN_STEP_SIZE
+        } else {
+            step_size
+        };
 
         let mut brightness = current;
         for _i in 0..total_frames {
             if dimming {
+                // Brightness is going down
                 if *brightness < step_size {
+                    // ... and we're already (almost) dark, so we'll set it to 0
                     brightness = Brightness::new(0);
                 } else {
                     brightness = brightness - step_size;
                 }
             } else if *(target - *brightness) < step_size {
+                // Brightness is going up. We're already very close and don't want to overshoot
                 brightness = target;
             } else {
+                // Brightness is going up
                 brightness = brightness + step_size;
             }
 

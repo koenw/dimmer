@@ -52,7 +52,6 @@ impl Brightness {
                 magnitude: Magnitude::Percentage(percentage),
             } => {
                 let fraction = (current.0 as f32 / 100.0) * percentage;
-                let new = (current.0 as f32 - fraction) as u32;
                 Ok(Brightness(std::cmp::max(
                     (current.0 as f32 - fraction) as u32,
                     1,
