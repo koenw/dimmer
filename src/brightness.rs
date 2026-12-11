@@ -42,6 +42,7 @@ impl Brightness {
                 magnitude: Magnitude::Percentage(percentage),
             } => {
                 let fraction = (current.0 as f32 / 100.0) * percentage;
+                let fraction = if fraction < 1. { 1. } else { fraction };
                 Ok(Brightness(std::cmp::min(
                     (current.0 as f32 + fraction) as u32,
                     max.0,
@@ -153,13 +154,41 @@ mod tests {
         );
 
         assert_eq!(
-            Brightness::parse("-1%", Brightness(200), Brightness(496)).unwrap(),
-            Brightness(195)
+            Brightness::parse("-15%", Brightness(2), Brightness(100)).unwrap(),
+            Brightness(1)
         );
 
         assert_eq!(
-            Brightness::parse("-1%", Brightness(100), Brightness(12345342)).unwrap(),
-            Brightness(12221979)
+            Brightness::parse("-1%", Brightness(200), Brightness(500)).unwrap(),
+            Brightness(198)
+        );
+
+        assert_eq!(
+            Brightness::parse("-1%", Brightness(12345342), Brightness(123453420)).unwrap(),
+            Brightness(12221889)
+        );
+    }
+
+    #[test]
+    fn parse_brightness_plus_1pct() {
+        assert_eq!(
+            Brightness::parse("+1%", Brightness(100), Brightness(100)).unwrap(),
+            Brightness(100)
+        );
+
+        assert_eq!(
+            Brightness::parse("+1%", Brightness(200), Brightness(500)).unwrap(),
+            Brightness(202)
+        );
+
+        assert_eq!(
+            Brightness::parse("+15%", Brightness(0), Brightness(123498794)).unwrap(),
+            Brightness(1)
+        );
+
+        assert_eq!(
+            Brightness::parse("+1%", Brightness(12345342), Brightness(123453420)).unwrap(),
+            Brightness(12468795)
         );
     }
 
