@@ -5,7 +5,8 @@ Change the brightness of your screen (on Linux).
 
 ## Features
 
-* Supports Wayland, X and the console (without GUI)
+* Suppors both internal (e.g. laptop) and external displays
+* Works on Wayland, X and the console (without GUI)
 * Smooth transitions with configurable duration
 * No special permissions required by default (using [systemd-logind D-Bus](https://www.freedesktop.org/software/systemd/man/latest/org.freedesktop.login1.html))
 * Writing directly to Sysfs is supported as well. This works even without a
@@ -13,7 +14,7 @@ Change the brightness of your screen (on Linux).
 * Specify brightness as percentages or absolute values, both absolute or
   relative to the current brightness
 * Save/Restore brightness from a file
-* Usable as a hotkey, from the command line, and from Rust
+* Usable as a hotkey, from the command line, and as a Rust crate
 
 
 ## Examples
@@ -25,6 +26,9 @@ dimmer --help
 # Show current brightness
 dimmer
 
+# Set to maximum brightness
+dimmer 100%
+
 # Increase the brightness by 10%
 dimmer +10%
 
@@ -33,9 +37,6 @@ dimmer -10%
 
 # Decrease the brightness by 12.5%, taking 500ms
 dimmer --duration 500ms -12.5%
-
-# Set to maximum brightness
-dimmer 100%
 
 # Save the current brightness to a file
 dimmer --save
@@ -55,8 +56,8 @@ the command-line. When binding `dimmer` to a hotkey, I would suggest starting
 with a lower duration and a relatively small change, e.g.
 
 ```sh
-dimmer --duration 100ms +15% # Bind to XF86MonBrightnessUp
-dimmer --duration 100ms -15% # Bind to XF86MonBrightnessDown
+dimmer --duration 50ms +12.5% # Bind to XF86MonBrightnessUp
+dimmer --duration 50ms -12.5% # Bind to XF86MonBrightnessDown
 ```
 
 

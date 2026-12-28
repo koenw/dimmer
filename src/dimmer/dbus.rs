@@ -1,5 +1,6 @@
 #![cfg(feature = "dbus")]
 
+use crate::Brightness;
 use crate::{DimError, Dimmer};
 
 pub struct Dbus {
@@ -14,7 +15,7 @@ impl Dbus {
 }
 
 impl Dimmer for Dbus {
-    fn set(&mut self, brightness: crate::Brightness) -> Result<(), DimError> {
+    fn set(&mut self, brightness: Brightness) -> Result<(), DimError> {
         let msg = dbus::message::Message::call_with_args(
             "org.freedesktop.login1",
             "/org/freedesktop/login1/session/auto",

@@ -1,5 +1,6 @@
-use ::dimmer::*;
 use clap::Parser;
+use dimmer::Brightness;
+use log::debug;
 use std::process::exit;
 
 mod cli {
@@ -16,9 +17,11 @@ fn main() -> anyhow::Result<()> {
     });
 
     let dimmer: &mut dyn dimmer::Dimmer = match args.backend {
-        cli::Dimmer::Sysfs => &mut crate::dimmer::Sysfs::<std::fs::File>::new()?,
+        cli::Dimmer::Sysfs => &mut ::dimmer::dimmer::Sysfs::<std::fs::File>::new()?,
         #[cfg(feature = "dbus")]
-        cli::Dimmer::Dbus => &mut crate::dimmer::Dbus::new()?,
+        cli::Dimmer::Dbus => &mut ::dimmer::dimmer::Dbus::new()?,
+        #[cfg(feature = "ddc")]
+        cli::Dimmer::Ddc => &mut ::dimmer::dimmer::Ddc::new()?,
     };
 
     if args.save {
@@ -36,5 +39,11 @@ fn main() -> anyhow::Result<()> {
         println!("Current brightness: {current} / {maximum} ({:.2}%)", pct);
         exit(0);
     };
+    debug!(
+        "max: {}, current: {}, target: {}",
+        dimmer.maximum()?,
+        dimmer.current()?,
+        target
+    );
     Ok(dimmer.transition(target, *args.duration, args.framerate)?)
 }

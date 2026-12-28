@@ -22,10 +22,13 @@ anyhow = "^1.0"
 thiserror = "^2.0"
 clap = { version = "4.6.1", features = ["env", "derive"] }
 dbus = { version = "0.9.11", optional = true }
+log = "0.4.35"
+ddcutil-bindings = { git = "https://github.com/koenw/ddcutil-bindings", version = "0.1.0", optional = true }
 
 [features]
-default = ["dbus"]
+default = ["dbus", "ddc"]
 dbus = ["dep:dbus"]
+ddc = ["dep:ddcutil-bindings"]
 
 [build-dependencies]
 humantime = "^2.2"

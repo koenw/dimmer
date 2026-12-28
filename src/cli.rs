@@ -12,6 +12,8 @@ pub(crate) enum Dimmer {
     Sysfs,
     #[cfg(feature = "dbus")]
     Dbus,
+    #[cfg(feature = "ddc")]
+    Ddc,
 }
 
 #[derive(Debug, Parser)]

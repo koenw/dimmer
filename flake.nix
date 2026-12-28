@@ -62,15 +62,18 @@
     devShells = forAllSystems (system:
       with nixpkgsFor.${system}; {
         default = mkShell {
-          inputsFrom = [nixpkgsFor.${system}.${name}];
           nativeBuildInputs = [pkg-config udev.dev];
           buildInputs = [
             alejandra
             pkg-config
             dbus
+            libclang
+            ddcutil
           ];
           env = {
-            "LD_LIBRARY_PATH" = "${lib.makeLibraryPath [dbus]}";
+            "LD_LIBRARY_PATH" = "${lib.makeLibraryPath [dbus ddcutil]}";
+            LIBCLANG_PATH = "${lib.makeLibraryPath [pkgs.llvmPackages.libclang.lib]}";
+            BINDGEN_EXTRA_CLANG_ARGS = "-I${pkgs.libc.dev}/include";
           };
           shellHook = ''
             user_shell=$(getent passwd "$(whoami)" |cut -d: -f 7)

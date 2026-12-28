@@ -5,9 +5,15 @@ pub use crate::dimmer::sysfs::Sysfs;
 
 const MIN_STEP_SIZE: u32 = 1;
 
+#[cfg(feature = "dbus")]
 mod dbus;
 #[cfg(feature = "dbus")]
 pub use crate::dimmer::dbus::Dbus;
+
+#[cfg(feature = "ddc")]
+mod ddc;
+#[cfg(feature = "ddc")]
+pub use crate::dimmer::ddc::Ddc;
 
 pub trait Dimmer {
     fn set(&mut self, brightness: Brightness) -> Result<(), DimError>;
@@ -57,6 +63,12 @@ pub trait Dimmer {
             std::thread::sleep(std::time::Duration::from_millis(1000 / framerate as u64));
         }
         Ok(())
+    }
+
+    fn current_and_maximum(&self) -> Result<(Brightness, Brightness), DimError> {
+        let current = self.current()?;
+        let maximum = self.maximum()?;
+        Ok((current, maximum))
     }
 
     fn current(&self) -> Result<Brightness, DimError> {
