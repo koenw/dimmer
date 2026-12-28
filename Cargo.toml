@@ -5,7 +5,7 @@ description = "Dim or brighten your screen"
 keywords = [ "wayland", "ddc", "vcp" ]
 categories = [ "command-line-utilities", "hardware-support"]
 repository = "https://github.com/koenw/dimmer"
-license = "Unlicense OR MIT"
+license = "Unlicense OR MIT OR Apache-2.0"
 edition = "2021"
 
 [profile.release]
