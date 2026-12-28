@@ -2,8 +2,8 @@
 name = "dimmer"
 version = "0.4.1"
 description = "Dim or brighten your screen"
-keywords = [ "wayland" ]
-categories = [ "command-line-utilities" ]
+keywords = [ "wayland", "ddc", "vcp" ]
+categories = [ "command-line-utilities", "hardware-support"]
 repository = "https://github.com/koenw/dimmer"
 license = "Unlicense OR MIT"
 edition = "2021"
