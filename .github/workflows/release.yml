@@ -22,7 +22,7 @@ jobs:
           nix_path: nixpkgs=channel:nixos-unstable
 
       - name: Run checks (clippy, fmt, tests, etc)
-        run: nix --extra-experimental-features nix-command --extra-experimental-features flakes check
+        run: nix --extra-experimental-features nix-command --extra-experimental-features flakes flake check
 
       - name: Create the output directory
         run: mkdir output
