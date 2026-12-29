@@ -5,9 +5,7 @@ mod cli {
 }
 
 fn main() -> std::io::Result<()> {
-    println!(
-        "cargo::rustc-link-search=/nix/store/05mhbxwjgbfm9jxm578rmjb30qz3kr3k-ddcutil-2.2.7/lib"
-    );
+    println!("cargo::rustc-link-lib=ddcutil");
 
     let cmd = cli::Args::command();
     let man = clap_mangen::Man::new(cmd);
