@@ -42,7 +42,7 @@ impl Dimmer for Ddc {
     }
 
     fn current_and_maximum(&self) -> Result<(Brightness, Brightness), DimError> {
-        let value = self
+        let value: ddc::VcpValue = self
             .0
             .displays()?
             .map(|d| d?.get_vcp_value(ddc::VcpFeature::Brightness))
@@ -59,13 +59,20 @@ impl Dimmer for Ddc {
         if cfg!(debug_assertions) {
             eprintln!("Dimmer.current() called on DDC display, this is ineficient. Please use Dimmer.current_and_maximum instead.");
         }
-        Ok(self.current_and_maximum()?.0)
+        // Ok(self.current_and_maximum()?.0)
+        // Only absolute values work for now :P
+        // TODO: Fix properly
+        Ok(Brightness::new(50))
     }
 
     fn maximum(&self) -> Result<Brightness, DimError> {
         if cfg!(debug_assertions) {
             eprintln!("Dimmer.current() called on DDC display, this is ineficient. Please use Dimmer.current_and_maximum instead.");
         }
-        Ok(self.current_and_maximum()?.1)
+        // Ok(self.current_and_maximum()?.1)
+        //
+        // DDC displays seem to be using percentage values, so this works for now...
+        // TODO: Fix properly
+        Ok(Brightness::new(100))
     }
 }
