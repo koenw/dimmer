@@ -14,34 +14,35 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout the repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install nix
-        uses: cachix/install-nix-action@v12
+        uses: cachix/install-nix-action@v32
         with:
           nix_path: nixpkgs=channel:nixos-unstable
 
       - name: Run checks (clippy, fmt, tests, etc)
-        run: nix --extra-experimental-features nix-command --extra-experimental-features flakes flake check
+        run: nix flake check
 
       - name: Create the output directory
         run: mkdir output
 
       - name: Build x86_64 release binaries
-        run: nix --extra-experimental-features nix-command --extra-experimental-features flakes build '.#packages.x86_64-linux.static'
+        run: nix build '.#packages.x86_64-linux.static'
 
       - name: Copy x86_64 binaries to output directory
         run: cp result/bin/dimmer output/dimmer-static-x86_64
 
       - name: Build aarch64 release binaries
-        run: nix --extra-experimental-features nix-command --extra-experimental-features flakes build '.#packages.aarch64-linux.static'
+        run: nix build '.#packages.aarch64-linux.static'
 
       - name: Copy aarch64 binaries to output directory
         run: cp result/bin/dimmer output/dimmer-static-aarch64
 
       - name: Create the release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: |
             output/dimmer-static-x86_64
             output/dimmer-static-aarch64
+          fail_on_unmatched_files: true
