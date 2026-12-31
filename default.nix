@@ -6,7 +6,7 @@
   naersk' = pkgs.callPackage naersk {};
 in
   naersk'.buildPackage {
-    name = "dim";
+    name = "dimmer";
     src = ./.;
     nativeBuildInputs = with pkgs; [pkg-config udev.dev llvmPackages.stdenv];
     buildInputs = with pkgs; [dbus llvmPackages.stdenv ddcutil];
